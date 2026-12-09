@@ -1,0 +1,6 @@
+{
+  "name": "MediTrack",
+  "description": "MediTrack — Prescription medicine reminder, daily dose tracker, and stock management web application with Node.js, Express, and MongoDB.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

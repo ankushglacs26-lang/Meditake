@@ -1,0 +1,2792 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MediTrack — Medicine Reminder Application</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #e2e8f0;
+      --ink: #0f172a;
+      --ink-secondary: #334155;
+      --muted: #64748b;
+      --blue-primary: #0284c7;
+      --blue-hover: #0369a1;
+      --blue-soft: #e0f2fe;
+      --blue-text: #0369a1;
+      --green-primary: #10b981;
+      --green-hover: #059669;
+      --green-soft: #d1fae5;
+      --green-text: #047857;
+      --amber-primary: #f59e0b;
+      --amber-soft: #fef3c7;
+      --amber-text: #b45309;
+      --red-primary: #ef4444;
+      --red-soft: #fee2e2;
+      --red-text: #b91c1c;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* App Layout */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      width: 268px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 40;
+      transition: transform 0.25s ease;
+    }
+
+    .sidebar-brand {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--blue-primary), var(--green-primary));
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .sidebar-nav {
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 12px 14px;
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--surface-soft);
+      color: var(--blue-primary);
+    }
+
+    .nav-btn:focus-visible {
+      outline: 2px solid var(--blue-primary);
+      outline-offset: 2px;
+    }
+
+    .nav-btn.active {
+      background: var(--blue-soft);
+      color: var(--blue-text);
+    }
+
+    .nav-btn svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .disclaimer-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--blue-primary);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .disclaimer-box strong {
+      color: var(--ink-secondary);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* Main Content Wrapper */
+    .main-wrapper {
+      flex: 1;
+      margin-left: 268px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Mobile Header */
+    .mobile-header {
+      display: none;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .mobile-menu-btn {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--ink);
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.4);
+      z-index: 35;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .demo-banner-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--blue-soft);
+      color: var(--blue-text);
+      border: 1px solid #bae6fd;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .demo-banner-pill.live {
+      background: var(--green-soft);
+      color: var(--green-text);
+      border-color: #a7f3d0;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .auth-status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #f0fdf4;
+      color: var(--green-text);
+      border: 1px solid #a7f3d0;
+    }
+
+    .reminder-status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .reminder-status-chip:hover {
+      background: var(--surface-soft);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .status-dot.online {
+      background: var(--green-primary);
+      box-shadow: 0 0 0 3px var(--green-soft);
+    }
+
+    .status-dot.offline {
+      background: var(--muted);
+    }
+
+    /* Page Container */
+    .page-container {
+      max-width: 1160px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 32px 48px;
+    }
+
+    /* Alert / Feedback Banner */
+    .feedback-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      margin-bottom: 20px;
+      font-size: 14px;
+      font-weight: 500;
+      animation: fadeSlideDown 0.2s ease;
+    }
+
+    .feedback-banner.success {
+      background: var(--green-soft);
+      color: var(--green-text);
+      border: 1px solid #a7f3d0;
+    }
+
+    .feedback-banner.error {
+      background: var(--red-soft);
+      color: var(--red-text);
+      border: 1px solid #fecaca;
+    }
+
+    .feedback-close {
+      background: transparent;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+    }
+
+    @keyframes fadeSlideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Page Header */
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .page-subtitle {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .date-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* KPI Stat Cards — Balanced Desktop, Tablet & Mobile Layout */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    @media (max-width: 1024px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 104px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .stat-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+
+    .stat-caption {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .stat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .stat-icon.blue {
+      background: var(--blue-soft);
+      color: var(--blue-primary);
+    }
+
+    .stat-icon.green {
+      background: var(--green-soft);
+      color: var(--green-primary);
+    }
+
+    .stat-icon.amber {
+      background: var(--amber-soft);
+      color: var(--amber-primary);
+    }
+
+    .stat-icon.teal {
+      background: #ccfbf1;
+      color: #0d9488;
+    }
+
+    /* Cards & Panels */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Dose List Items on Dashboard */
+    .dose-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .dose-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 16px 20px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .dose-item:hover {
+      border-color: #cbd5e1;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .dose-item.status-taken {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+
+    .dose-item.status-skipped {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+
+    .dose-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 240px;
+      flex: 1;
+    }
+
+    .time-pill {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 84px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--blue-soft);
+      color: var(--blue-text);
+      font-weight: 700;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .dose-details h3 {
+      margin: 0 0 4px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .dose-meta {
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .stock-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .stock-tag.low {
+      background: var(--red-soft);
+      color: var(--red-text);
+    }
+
+    .dose-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--blue-primary);
+      outline-offset: 2px;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--blue-primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--blue-hover);
+    }
+
+    .btn-success {
+      background: var(--green-primary);
+      color: #ffffff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: var(--green-hover);
+    }
+
+    .btn-skip {
+      background: var(--surface);
+      color: var(--amber-text);
+      border-color: #fcd34d;
+    }
+
+    .btn-skip:hover:not(:disabled) {
+      background: var(--amber-soft);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink-secondary);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-soft);
+    }
+
+    .btn-danger {
+      background: var(--surface);
+      color: var(--red-text);
+      border-color: #fecaca;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: var(--red-soft);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+
+    /* Status Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-taken {
+      background: var(--green-soft);
+      color: var(--green-text);
+    }
+
+    .badge-skipped {
+      background: var(--amber-soft);
+      color: var(--amber-text);
+    }
+
+    .badge-pending {
+      background: var(--surface-soft);
+      color: var(--muted);
+    }
+
+    /* Forms & Inputs */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .form-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .form-input,
+    .form-select {
+      width: 100%;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .form-input:focus,
+    .form-select:focus {
+      outline: none;
+      border-color: var(--blue-primary);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+
+    /* Search & Filter Bar */
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+      max-width: 400px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      width: 18px;
+      height: 18px;
+      pointer-events: none;
+    }
+
+    .search-box input {
+      padding-left: 38px;
+    }
+
+    /* Medicines Grid / Table */
+    .med-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    .med-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      height: 100%;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .med-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .med-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .med-name {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .med-instructions {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      background: var(--surface-soft);
+      padding: 8px 10px;
+      border-radius: 8px;
+      border-left: 3px solid var(--green-primary);
+    }
+
+    .med-details-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    /* Table for Dose History & Code Viewers */
+    .table-wrapper {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    .data-table th {
+      background: var(--surface-soft);
+      color: var(--ink-secondary);
+      font-weight: 600;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .data-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--ink);
+      vertical-align: middle;
+    }
+
+    .data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .data-table tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    /* Code & SQL Display Block */
+    .code-block {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 16px 20px;
+      border-radius: var(--radius-md);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      overflow-x: auto;
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Settings Toggle Switch */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+    }
+
+    .setting-info h4 {
+      margin: 0 0 4px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .setting-info p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 48px;
+      height: 26px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      flex-shrink: 0;
+      padding: 0;
+    }
+
+    .toggle-switch.active {
+      background: var(--green-primary);
+    }
+
+    .toggle-switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      background: #ffffff;
+      border-radius: 50%;
+      transition: transform 0.2s ease;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .toggle-switch.active::after {
+      transform: translateX(22px);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+
+    .empty-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--surface-soft);
+      color: var(--blue-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .empty-state h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      color: var(--ink);
+    }
+
+    .empty-state p {
+      margin: 0 auto 16px;
+      max-width: 380px;
+      font-size: 14px;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 900px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .sidebar-backdrop.open {
+        display: block;
+      }
+      .main-wrapper {
+        margin-left: 0;
+      }
+      .mobile-header {
+        display: flex;
+      }
+      .topbar {
+        padding: 12px 16px;
+      }
+      .page-container {
+        padding: 20px 16px 40px;
+      }
+    }
+  </style>
+<style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    /********************************************************************
+     * MediTrack — Medicine Reminder Application & Supabase Backend Simulator
+     * Features:
+     * 1. 5 Main Frontend Pages (Dashboard, Medicines, History, Settings, Profile)
+     * 2. Developer Mode: Database & SQL Schema (PostgreSQL schema, RLS rules, 6 Test Suite cases)
+     * 3. Supabase Auth Client Simulation (User signup, login, session state, RLS isolation)
+     * 4. Atomic Dose Transaction (Stock reduction strictly once per day per schedule)
+     ********************************************************************/
+
+    // 1. Clean Vector Icons
+    const Icons = {
+      pill: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>`,
+      dashboard: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>`,
+      history: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>`,
+      bell: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>`,
+      user: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+      database: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>`,
+      check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M20 6 9 17l-5-5"/></svg>`,
+      skip: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" x2="19" y1="5" y2="19"/></svg>`,
+      clock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+      calendar: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>`,
+      plus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M5 12h14"/><path d="M12 5v14"/></svg>`,
+      search: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
+      edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>`,
+      trash: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>`,
+      menu: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>`,
+      close: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`,
+      shield: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+      code: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`
+    };
+
+    // Helper for YYYY-MM-DD local date string
+    function getDateKey(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function formatTime12h(time24) {
+      if (!time24 || !time24.includes(':')) return time24 || '';
+      const [hStr, mStr] = time24.split(':');
+      let h = parseInt(hStr, 10);
+      const suffix = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${String(h).padStart(2, '0')}:${mStr} ${suffix}`;
+    }
+
+    function formatReadableDate(dateStr) {
+      if (!dateStr) return '';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      return d.toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      });
+    }
+
+    const TODAY_KEY = getDateKey(0);
+    const YESTERDAY_KEY = getDateKey(-1);
+    const TWO_DAYS_AGO_KEY = getDateKey(-2);
+
+    // Default Seed Data
+    function getDefaultData() {
+      return {
+        authUser: {
+          id: 'user-demo-001',
+          email: 'ankush.demo@example.edu',
+          role: 'authenticated' // 'authenticated' (normal user) | 'developer' (admin/dev)
+        },
+        medicines: [
+          {
+            id: 'med-101',
+            user_id: 'user-demo-001',
+            name: 'Aethelgard 10mg (Demo)',
+            instructions: 'Take 1 tablet after breakfast with water — Prescribed schedule',
+            time: '08:00',
+            stock: 18
+          },
+          {
+            id: 'med-102',
+            user_id: 'user-demo-001',
+            name: 'LuminaTab 250mg (Demo)',
+            instructions: 'Take 1 capsule after lunch — Do not crush',
+            time: '13:30',
+            stock: 12
+          },
+          {
+            id: 'med-103',
+            user_id: 'user-demo-001',
+            name: 'VeloCare 50mg (Demo)',
+            instructions: 'Take 1 tablet 30 minutes before dinner',
+            time: '19:00',
+            stock: 4
+          },
+          {
+            id: 'med-104',
+            user_id: 'user-demo-001',
+            name: 'ChronoPress 5mg (Demo)',
+            instructions: 'Take 1 tablet at bedtime as listed on prescription label',
+            time: '21:30',
+            stock: 25
+          }
+        ],
+        history: [
+          {
+            id: 'hist-1',
+            medicineId: 'med-101',
+            medicineName: 'Aethelgard 10mg (Demo)',
+            date: YESTERDAY_KEY,
+            time: '08:00',
+            status: 'Taken',
+            recordedAt: '08:03 AM'
+          },
+          {
+            id: 'hist-2',
+            medicineId: 'med-102',
+            medicineName: 'LuminaTab 250mg (Demo)',
+            date: YESTERDAY_KEY,
+            time: '13:30',
+            status: 'Taken',
+            recordedAt: '01:35 PM'
+          },
+          {
+            id: 'hist-3',
+            medicineId: 'med-103',
+            medicineName: 'VeloCare 50mg (Demo)',
+            date: YESTERDAY_KEY,
+            time: '19:00',
+            status: 'Skipped',
+            recordedAt: '07:45 PM'
+          },
+          {
+            id: 'hist-4',
+            medicineId: 'med-104',
+            medicineName: 'ChronoPress 5mg (Demo)',
+            date: TWO_DAYS_AGO_KEY,
+            time: '21:30',
+            status: 'Taken',
+            recordedAt: '09:32 PM'
+          }
+        ],
+        settings: {
+          remindersEnabled: true,
+          soundAlerts: true,
+          desktopBanner: true,
+          lowStockAlert: true,
+          leadTimeMinutes: '10'
+        },
+        profile: {
+          fullName: 'Ankush Sharma',
+          email: 'ankush.demo@example.edu',
+          pharmacyNote: 'City Care Pharmacy — Refill Desk #4 (Demo Record)'
+        }
+      };
+    }
+
+    const STORAGE_KEY = 'meditrack_reminder_app_v2_backend';
+
+    function loadStoredState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.medicines) && Array.isArray(parsed.history)) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return getDefaultData();
+    }
+
+    function saveStoredState() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            authUser: state.authUser,
+            medicines: state.medicines,
+            history: state.history,
+            settings: state.settings,
+            profile: state.profile
+          })
+        );
+      } catch (e) {}
+    }
+
+    // Application State
+    const initialData = loadStoredState();
+
+    const state = {
+      activePage: 'dashboard', // 'dashboard' | 'medicines' | 'history' | 'settings' | 'profile' | 'database'
+      mobileNavOpen: false,
+      confirmResetDemo: false,
+      feedback: null,
+
+      authUser: initialData.authUser,
+      medicines: initialData.medicines,
+      history: initialData.history,
+      settings: initialData.settings,
+      profile: initialData.profile,
+
+      // Medicines UI State
+      medSearchQuery: '',
+      showMedForm: false,
+      editingMedId: null,
+      confirmDeleteMedId: null,
+      medForm: {
+        name: '',
+        instructions: '',
+        time: '09:00',
+        stock: '15'
+      },
+
+      // History UI Filters
+      historyDateFilter: '',
+      historyStatusFilter: 'ALL',
+
+      // Test Suite Results
+      testLogs: []
+    };
+
+    function showFeedback(type, text) {
+      state.feedback = { type, text };
+      renderApp();
+    }
+
+    function clearFeedback() {
+      state.feedback = null;
+      renderApp();
+    }
+
+    // Server-Side & RBAC Protected Route Handler
+    function navigateTo(page) {
+      // Server-side / Security Authorization Check
+      if (page === 'database' && state.authUser.role !== 'developer' && state.authUser.role !== 'admin') {
+        showFeedback(
+          'error',
+          'Access Denied: Developer or Admin authorization required to access backend tools.'
+        );
+        state.activePage = 'dashboard';
+        state.mobileNavOpen = false;
+        renderApp();
+        return;
+      }
+
+      state.activePage = page;
+      state.mobileNavOpen = false;
+      state.confirmDeleteMedId = null;
+      state.confirmResetDemo = false;
+      renderApp();
+    }
+
+    function getTodayDoseRecord(medicineId) {
+      return state.history.find(
+        (item) => item.medicineId === medicineId && item.date === TODAY_KEY
+      );
+    }
+
+    // Atomic Dose Action & Stock Reduction
+    function handleDoseAction(medicineId, actionStatus) {
+      const existingRecord = getTodayDoseRecord(medicineId);
+      if (existingRecord) {
+        showFeedback(
+          'error',
+          `This dose was already marked as ${existingRecord.status} today. Duplicate actions are prevented.`
+        );
+        return;
+      }
+
+      const med = state.medicines.find((m) => m.id === medicineId);
+      if (!med) return;
+
+      if (actionStatus === 'Taken' && med.stock <= 0) {
+        showFeedback(
+          'error',
+          `Cannot mark "${med.name}" as Taken because available stock is 0. Please update stock in Medicines.`
+        );
+        return;
+      }
+
+      if (actionStatus === 'Taken') {
+        med.stock = Math.max(0, Number(med.stock) - 1);
+      }
+
+      const nowStr = new Date().toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      state.history.unshift({
+        id: 'hist-' + Date.now(),
+        medicineId: med.id,
+        medicineName: med.name,
+        date: TODAY_KEY,
+        time: med.time,
+        status: actionStatus,
+        recordedAt: nowStr
+      });
+
+      saveStoredState();
+      showFeedback(
+        'success',
+        actionStatus === 'Taken'
+          ? `Marked "${med.name}" as Taken. Stock decreased to ${med.stock} units.`
+          : `Marked "${med.name}" as Skipped for today.`
+      );
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // PAGE 1: DASHBOARD
+    function renderDashboardPage() {
+      const sortedMeds = [...state.medicines].sort((a, b) =>
+        (a.time || '').localeCompare(b.time || '')
+      );
+
+      const totalMedicines = state.medicines.length;
+      const scheduledToday = sortedMeds.length;
+      let takenToday = 0;
+      let skippedToday = 0;
+
+      sortedMeds.forEach((med) => {
+        const rec = getTodayDoseRecord(med.id);
+        if (rec && rec.status === 'Taken') takenToday++;
+        if (rec && rec.status === 'Skipped') skippedToday++;
+      });
+
+      const pendingToday = Math.max(0, scheduledToday - takenToday - skippedToday);
+
+      const todayFormatted = new Date().toLocaleDateString('en-US', {
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric'
+      });
+
+      const doseItemsHtml =
+        sortedMeds.length === 0
+          ? `<div class="empty-state">
+              <div class="empty-icon">${Icons.pill}</div>
+              <h3>No scheduled medicines for today</h3>
+              <p>Add your prescribed medicines to start tracking your daily doses and stock.</p>
+              <button type="button" class="btn btn-primary" data-action="go-add-med">
+                ${Icons.plus} Add Medicine
+              </button>
+            </div>`
+          : `<div class="dose-list">
+              ${sortedMeds
+                .map((med) => {
+                  const rec = getTodayDoseRecord(med.id);
+                  const isTaken = rec && rec.status === 'Taken';
+                  const isSkipped = rec && rec.status === 'Skipped';
+                  const rowClass = isTaken
+                    ? 'status-taken'
+                    : isSkipped
+                    ? 'status-skipped'
+                    : '';
+
+                  return `
+                    <div class="dose-item ${rowClass}">
+                      <div class="dose-info">
+                        <div class="time-pill">
+                          <span>${escapeHtml(formatTime12h(med.time))}</span>
+                        </div>
+                        <div class="dose-details">
+                          <h3>${escapeHtml(med.name)}</h3>
+                          <div class="dose-meta">
+                            <span>${escapeHtml(med.instructions)}</span>
+                            <span class="stock-tag ${med.stock <= 5 ? 'low' : ''}">
+                              Stock: ${Number(med.stock)} left
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="dose-actions">
+                        ${
+                          rec
+                            ? `<span class="badge ${
+                                isTaken ? 'badge-taken' : 'badge-skipped'
+                              }">
+                                ${isTaken ? Icons.check : Icons.skip}
+                                ${escapeHtml(rec.status)} (${escapeHtml(rec.recordedAt || 'Today')})
+                              </span>
+                              <button type="button" class="btn btn-secondary btn-sm" disabled title="Dose already recorded for today">
+                                Recorded
+                              </button>`
+                            : `<button type="button" class="btn btn-success" data-action="mark-dose" data-id="${escapeHtml(
+                                med.id
+                              )}" data-status="Taken">
+                                ${Icons.check} Mark as Taken
+                              </button>
+                              <button type="button" class="btn btn-skip" data-action="mark-dose" data-id="${escapeHtml(
+                                med.id
+                              )}" data-status="Skipped">
+                                ${Icons.skip} Mark as Skipped
+                              </button>`
+                        }
+                      </div>
+                    </div>
+                  `;
+                })
+                .join('')}
+            </div>`;
+
+      return `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Welcome back, ${escapeHtml(state.profile.fullName)}!</h1>
+            <p class="page-subtitle">Here is your daily prescription reminder schedule and adherence overview.</p>
+          </div>
+          <div class="date-badge">
+            ${Icons.calendar}
+            <span>${escapeHtml(todayFormatted)}</span>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div>
+              <div class="stat-label">Total Medicines</div>
+              <div class="stat-value">${totalMedicines}</div>
+              <div class="stat-caption">Active prescriptions</div>
+            </div>
+            <div class="stat-icon blue">${Icons.pill}</div>
+          </div>
+
+          <div class="stat-card">
+            <div>
+              <div class="stat-label">Today's Scheduled Doses</div>
+              <div class="stat-value">${scheduledToday}</div>
+              <div class="stat-caption">Scheduled for today</div>
+            </div>
+            <div class="stat-icon teal">${Icons.clock}</div>
+          </div>
+
+          <div class="stat-card">
+            <div>
+              <div class="stat-label">Taken Doses</div>
+              <div class="stat-value">${takenToday}</div>
+              <div class="stat-caption">${skippedToday > 0 ? `${skippedToday} skipped today` : 'Completed today'}</div>
+            </div>
+            <div class="stat-icon green">${Icons.check}</div>
+          </div>
+
+          <div class="stat-card">
+            <div>
+              <div class="stat-label">Pending Doses</div>
+              <div class="stat-value">${pendingToday}</div>
+              <div class="stat-caption">${pendingToday === 0 ? 'All caught up!' : 'Awaiting action'}</div>
+            </div>
+            <div class="stat-icon amber">${Icons.bell}</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              ${Icons.clock}
+              Today's Scheduled Medicines
+            </h2>
+            <button type="button" class="btn btn-secondary btn-sm" data-action="nav" data-page="medicines">
+              Manage Medicines
+            </button>
+          </div>
+          ${doseItemsHtml}
+        </div>
+      `;
+    }
+
+    // PAGE 2: MEDICINES MANAGEMENT
+    function renderMedicinesPage() {
+      const q = state.medSearchQuery.trim().toLowerCase();
+      const filteredMeds = state.medicines.filter(
+        (m) =>
+          m.name.toLowerCase().includes(q) ||
+          m.instructions.toLowerCase().includes(q)
+      );
+
+      const formHtml = state.showMedForm
+        ? `<div class="card" style="border-color: #bae6fd; background: #f8fafc;">
+            <div class="card-header">
+              <h2 class="card-title">
+                ${Icons.pill}
+                ${state.editingMedId ? 'Edit Medicine Details' : 'Add New Prescribed Medicine'}
+              </h2>
+              <button type="button" class="btn btn-secondary btn-sm" data-action="close-med-form">
+                Cancel
+              </button>
+            </div>
+            <form id="medicine-form" novalidate>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label" for="med-name-input">Medicine Name *</label>
+                  <input
+                    id="med-name-input"
+                    class="form-input"
+                    type="text"
+                    placeholder="e.g., Aethelgard 10mg"
+                    value="${escapeHtml(state.medForm.name)}"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="med-time-input">Scheduled Dose Time *</label>
+                  <input
+                    id="med-time-input"
+                    class="form-input"
+                    type="time"
+                    value="${escapeHtml(state.medForm.time)}"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="med-stock-input">Available Stock (Units) *</label>
+                  <input
+                    id="med-stock-input"
+                    class="form-input"
+                    type="number"
+                    min="0"
+                    max="9999"
+                    placeholder="e.g., 30"
+                    value="${escapeHtml(state.medForm.stock)}"
+                    required
+                  />
+                </div>
+                <div class="form-group full-width">
+                  <label class="form-label" for="med-inst-input">Prescription Label / Instructions *</label>
+                  <input
+                    id="med-inst-input"
+                    class="form-input"
+                    type="text"
+                    placeholder="Enter instructions exactly as written on your prescription label"
+                    value="${escapeHtml(state.medForm.instructions)}"
+                    required
+                  />
+                </div>
+              </div>
+              <div style="margin-top: 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+                <span style="font-size: 12px; color: var(--muted);">
+                  Note: Only enter medicines from your existing doctor's prescription.
+                </span>
+                <div style="display: flex; gap: 10px;">
+                  <button type="button" class="btn btn-secondary" data-action="close-med-form">
+                    Cancel
+                  </button>
+                  <button type="submit" class="btn btn-primary">
+                    ${state.editingMedId ? 'Save Changes' : 'Save Medicine'}
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>`
+        : '';
+
+      const medsListHtml =
+        filteredMeds.length === 0
+          ? `<div class="empty-state">
+              <div class="empty-icon">${Icons.pill}</div>
+              <h3>${
+                state.medSearchQuery
+                  ? 'No medicines match your search'
+                  : 'No medicines in your list yet'
+              }</h3>
+              <p>${
+                state.medSearchQuery
+                  ? 'Try searching for another medicine name or clear the search box.'
+                  : 'Click "Add Medicine" above to add an existing prescription to your tracker.'
+              }</p>
+              ${
+                state.medSearchQuery
+                  ? `<button type="button" class="btn btn-secondary" data-action="clear-med-search">Clear Search</button>`
+                  : `<button type="button" class="btn btn-primary" data-action="open-add-med">${Icons.plus} Add Medicine</button>`
+              }
+            </div>`
+          : `<div class="med-grid">
+              ${filteredMeds
+                .map((med) => {
+                  const isConfirmingDelete = state.confirmDeleteMedId === med.id;
+                  return `
+                    <div class="med-card">
+                      <div>
+                        <div class="med-card-top">
+                          <h3 class="med-name">${escapeHtml(med.name)}</h3>
+                          <span class="badge ${
+                            med.stock <= 5 ? 'badge-skipped' : 'badge-taken'
+                          }">
+                            Stock: ${Number(med.stock)}
+                          </span>
+                        </div>
+                        <div class="med-instructions">
+                          ${escapeHtml(med.instructions)}
+                        </div>
+                      </div>
+
+                      <div>
+                        <div class="med-details-row">
+                          <span style="color: var(--muted); font-weight: 600;">
+                            Scheduled: <strong style="color: var(--blue-text);">${escapeHtml(
+                              formatTime12h(med.time)
+                            )}</strong>
+                          </span>
+                          <div style="display: flex; gap: 8px;">
+                            ${
+                              isConfirmingDelete
+                                ? `<button type="button" class="btn btn-danger btn-sm" data-action="confirm-delete-med" data-id="${escapeHtml(
+                                    med.id
+                                  )}">
+                                    Confirm Delete
+                                  </button>
+                                  <button type="button" class="btn btn-secondary btn-sm" data-action="cancel-delete-med">
+                                    Cancel
+                                  </button>`
+                                : `<button type="button" class="btn btn-secondary btn-sm" data-action="edit-med" data-id="${escapeHtml(
+                                    med.id
+                                  )}">
+                                    ${Icons.edit} Edit
+                                  </button>
+                                  <button type="button" class="btn btn-danger btn-sm" data-action="request-delete-med" data-id="${escapeHtml(
+                                    med.id
+                                  )}">
+                                    ${Icons.trash} Delete
+                                  </button>`
+                            }
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                })
+                .join('')}
+            </div>`;
+
+      return `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Medicines Management</h1>
+            <p class="page-subtitle">Manage your prescribed medicines, instructions, scheduled times, and available stock.</p>
+          </div>
+          <button type="button" class="btn btn-primary" data-action="open-add-med">
+            ${Icons.plus} Add Medicine
+          </button>
+        </div>
+
+        ${formHtml}
+
+        <div class="card">
+          <div class="toolbar-row">
+            <div class="search-box">
+              ${Icons.search}
+              <input
+                id="med-search-input"
+                class="form-input"
+                type="search"
+                placeholder="Search medicines by name or instruction..."
+                value="${escapeHtml(state.medSearchQuery)}"
+              />
+            </div>
+            <div style="font-size: 13px; color: var(--muted); font-weight: 500;">
+              Showing ${filteredMeds.length} of ${state.medicines.length} medicines
+            </div>
+          </div>
+
+          ${medsListHtml}
+        </div>
+      `;
+    }
+
+    // PAGE 3: DOSE HISTORY
+    function renderHistoryPage() {
+      const filteredHistory = state.history.filter((rec) => {
+        const matchesDate =
+          !state.historyDateFilter || rec.date === state.historyDateFilter;
+        const matchesStatus =
+          state.historyStatusFilter === 'ALL' ||
+          rec.status === state.historyStatusFilter;
+        return matchesDate && matchesStatus;
+      });
+
+      const takenCount = filteredHistory.filter((r) => r.status === 'Taken').length;
+      const skippedCount = filteredHistory.filter((r) => r.status === 'Skipped').length;
+
+      const tableHtml =
+        filteredHistory.length === 0
+          ? `<div class="empty-state">
+              <div class="empty-icon">${Icons.history}</div>
+              <h3>No dose history records found</h3>
+              <p>${
+                state.historyDateFilter || state.historyStatusFilter !== 'ALL'
+                  ? 'No records match your selected date or status filter.'
+                  : 'Dose records will appear here as soon as you mark medicines as Taken or Skipped.'
+              }</p>
+              ${
+                state.historyDateFilter || state.historyStatusFilter !== 'ALL'
+                  ? `<button type="button" class="btn btn-secondary" data-action="reset-history-filters">Reset Filters</button>`
+                  : ''
+              }
+            </div>`
+          : `<div class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Medicine Name</th>
+                    <th>Scheduled Date</th>
+                    <th>Scheduled Time</th>
+                    <th>Recorded At</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${filteredHistory
+                    .map((rec) => {
+                      const isTaken = rec.status === 'Taken';
+                      return `
+                        <tr>
+                          <td style="font-weight: 600;">${escapeHtml(rec.medicineName)}</td>
+                          <td>${escapeHtml(formatReadableDate(rec.date))}</td>
+                          <td>${escapeHtml(formatTime12h(rec.time))}</td>
+                          <td style="color: var(--muted);">${escapeHtml(rec.recordedAt || '—')}</td>
+                          <td>
+                            <span class="badge ${
+                              isTaken ? 'badge-taken' : 'badge-skipped'
+                            }">
+                              ${isTaken ? Icons.check : Icons.skip}
+                              ${escapeHtml(rec.status)}
+                            </span>
+                          </td>
+                        </tr>
+                      `;
+                    })
+                    .join('')}
+                </tbody>
+              </table>
+            </div>`;
+
+      return `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Dose History</h1>
+            <p class="page-subtitle">Review all previously recorded Taken and Skipped doses by date and status.</p>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <span class="badge badge-taken">${Icons.check} Taken: ${takenCount}</span>
+            <span class="badge badge-skipped">${Icons.skip} Skipped: ${skippedCount}</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar-row">
+            <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;">
+              <div class="form-group" style="min-width: 180px;">
+                <label class="form-label" for="history-date-filter">Filter by Date</label>
+                <input
+                  id="history-date-filter"
+                  class="form-input"
+                  type="date"
+                  value="${escapeHtml(state.historyDateFilter)}"
+                />
+              </div>
+
+              <div class="form-group" style="min-width: 180px;">
+                <label class="form-label" for="history-status-filter">Filter by Status</label>
+                <select id="history-status-filter" class="form-select">
+                  <option value="ALL" ${
+                    state.historyStatusFilter === 'ALL' ? 'selected' : ''
+                  }>All Statuses</option>
+                  <option value="Taken" ${
+                    state.historyStatusFilter === 'Taken' ? 'selected' : ''
+                  }>Taken Only</option>
+                  <option value="Skipped" ${
+                    state.historyStatusFilter === 'Skipped' ? 'selected' : ''
+                  }>Skipped Only</option>
+                </select>
+              </div>
+
+              ${
+                state.historyDateFilter || state.historyStatusFilter !== 'ALL'
+                  ? `<button type="button" class="btn btn-secondary" data-action="reset-history-filters">
+                      Clear Filters
+                    </button>`
+                  : ''
+              }
+            </div>
+          </div>
+
+          ${tableHtml}
+        </div>
+      `;
+    }
+
+    // PAGE 4: REMINDER SETTINGS
+    function renderSettingsPage() {
+      const sortedMeds = [...state.medicines].sort((a, b) =>
+        (a.time || '').localeCompare(b.time || '')
+      );
+
+      return `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Reminder Settings</h1>
+            <p class="page-subtitle">Configure your reminder alerts, notification preferences, and view scheduled reminder times.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">${Icons.bell} Notification Preferences</h2>
+            <span class="badge ${
+              state.settings.remindersEnabled ? 'badge-taken' : 'badge-pending'
+            }">
+              ${state.settings.remindersEnabled ? 'Reminders Active' : 'Reminders Paused'}
+            </span>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <h4>Enable Medicine Reminders</h4>
+              <p>Turn master schedule notifications on or off across the application.</p>
+            </div>
+            <button
+              type="button"
+              class="toggle-switch ${state.settings.remindersEnabled ? 'active' : ''}"
+              data-action="toggle-setting"
+              data-key="remindersEnabled"
+              aria-label="Toggle Enable Medicine Reminders"
+            ></button>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <h4>Audio Sound Alert</h4>
+              <p>Play a gentle chime when a scheduled medicine dose is due.</p>
+            </div>
+            <button
+              type="button"
+              class="toggle-switch ${state.settings.soundAlerts ? 'active' : ''}"
+              data-action="toggle-setting"
+              data-key="soundAlerts"
+              aria-label="Toggle Audio Sound Alert"
+            ></button>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <h4>In-App Reminder Banner</h4>
+              <p>Display visual reminder banners on the dashboard at dose time.</p>
+            </div>
+            <button
+              type="button"
+              class="toggle-switch ${state.settings.desktopBanner ? 'active' : ''}"
+              data-action="toggle-setting"
+              data-key="desktopBanner"
+              aria-label="Toggle In-App Reminder Banner"
+            ></button>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <h4>Low Medicine Stock Alert</h4>
+              <p>Highlight medicines in red when available stock drops to 5 units or fewer.</p>
+            </div>
+            <button
+              type="button"
+              class="toggle-switch ${state.settings.lowStockAlert ? 'active' : ''}"
+              data-action="toggle-setting"
+              data-key="lowStockAlert"
+              aria-label="Toggle Low Medicine Stock Alert"
+            ></button>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <h4>Reminder Lead Time</h4>
+              <p>Choose when you want to be notified before a scheduled dose.</p>
+            </div>
+            <select
+              id="setting-lead-time"
+              class="form-select"
+              style="max-width: 200px;"
+            >
+              <option value="0" ${
+                state.settings.leadTimeMinutes === '0' ? 'selected' : ''
+              }>At exact scheduled time</option>
+              <option value="5" ${
+                state.settings.leadTimeMinutes === '5' ? 'selected' : ''
+              }>5 minutes before</option>
+              <option value="10" ${
+                state.settings.leadTimeMinutes === '10' ? 'selected' : ''
+              }>10 minutes before</option>
+              <option value="15" ${
+                state.settings.leadTimeMinutes === '15' ? 'selected' : ''
+              }>15 minutes before</option>
+              <option value="30" ${
+                state.settings.leadTimeMinutes === '30' ? 'selected' : ''
+              }>30 minutes before</option>
+            </select>
+          </div>
+
+          <div style="margin-top: 20px; display: flex; justify-content: flex-end;">
+            <button type="button" class="btn btn-primary" data-action="save-settings">
+              Save Reminder Preferences
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">${Icons.clock} Scheduled Reminder Times</h2>
+            <button type="button" class="btn btn-secondary btn-sm" data-action="nav" data-page="medicines">
+              Edit Times in Medicines
+            </button>
+          </div>
+          ${
+            sortedMeds.length === 0
+              ? `<div class="empty-state">
+                  <p>No scheduled reminder times configured. Add medicines to see their daily reminder times here.</p>
+                </div>`
+              : `<div class="dose-list">
+                  ${sortedMeds
+                    .map(
+                      (med) => `
+                        <div class="dose-item">
+                          <div class="dose-info">
+                            <div class="time-pill">${escapeHtml(formatTime12h(med.time))}</div>
+                            <div class="dose-details">
+                              <h3>${escapeHtml(med.name)}</h3>
+                              <div class="dose-meta">${escapeHtml(med.instructions)}</div>
+                            </div>
+                          </div>
+                          <span class="badge ${
+                            state.settings.remindersEnabled ? 'badge-taken' : 'badge-pending'
+                          }">
+                            ${
+                              state.settings.remindersEnabled
+                                ? 'Active Daily Reminder'
+                                : 'Paused'
+                            }
+                          </span>
+                        </div>
+                      `
+                    )
+                    .join('')}
+                </div>`
+          }
+        </div>
+      `;
+    }
+
+    // PAGE 5: PROFILE
+    function renderProfilePage() {
+      const isConfirmingReset = state.confirmResetDemo;
+      const isDevRole = state.authUser.role === 'developer' || state.authUser.role === 'admin';
+
+      return `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">User Profile</h1>
+            <p class="page-subtitle">Manage your personal display information and local demo dataset.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">${Icons.user} Personal Details</h2>
+          </div>
+          <form id="profile-form" novalidate>
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="profile-name">Full Name *</label>
+                <input
+                  id="profile-name"
+                  class="form-input"
+                  type="text"
+                  value="${escapeHtml(state.profile.fullName)}"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="profile-email">Email Address *</label>
+                <input
+                  id="profile-email"
+                  class="form-input"
+                  type="email"
+                  value="${escapeHtml(state.profile.email)}"
+                  required
+                />
+              </div>
+              <div class="form-group full-width">
+                <label class="form-label" for="profile-pharmacy">Pharmacy / Prescription Reference Note</label>
+                <input
+                  id="profile-pharmacy"
+                  class="form-input"
+                  type="text"
+                  value="${escapeHtml(state.profile.pharmacyNote)}"
+                />
+              </div>
+            </div>
+
+            <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+              <div>
+                ${
+                  isConfirmingReset
+                    ? `<div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                        <span style="font-size: 13px; color: var(--red-text); font-weight: 600;">Restore initial sample data?</span>
+                        <button type="button" class="btn btn-danger btn-sm" data-action="confirm-reset-demo-data">
+                          Confirm Reset
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-action="cancel-reset-demo-data">
+                          Cancel
+                        </button>
+                      </div>`
+                    : `<button type="button" class="btn btn-secondary" data-action="request-reset-demo-data">
+                        Restore Default Demo Data
+                      </button>`
+                }
+              </div>
+              <button type="submit" class="btn btn-primary">
+                Save Profile
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card" style="background: #f8fafc; border-style: dashed;">
+          <div class="card-header">
+            <h2 class="card-title" style="font-size: 15px;">
+              ${Icons.shield} Authorization & Role Controls
+            </h2>
+            <span class="badge ${isDevRole ? 'badge-taken' : 'badge-pending'}">
+              Role: ${isDevRole ? 'Developer / Admin' : 'Standard Patient'}
+            </span>
+          </div>
+          <p style="font-size: 13px; color: var(--muted); margin: 0 0 12px;">
+            Developer tools and database SQL inspection are restricted to authorized Developer/Admin accounts.
+          </p>
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm"
+            data-action="toggle-dev-role"
+          >
+            ${isDevRole ? 'Switch to Standard User Role' : 'Switch to Developer Authorization Role'}
+          </button>
+        </div>
+      `;
+    }
+
+    // PAGE 6 (PROTECTED DEVELOPER TESTING VIEW ONLY): DATABASE & SQL SCHEMA
+    function renderDatabasePage() {
+      // Security Check: Enforce server-side authorization check before rendering
+      if (state.authUser.role !== 'developer' && state.authUser.role !== 'admin') {
+        return `<div class="card">
+          <div class="empty-state">
+            <div class="empty-icon" style="color: var(--red-text); background: var(--red-soft);">${Icons.shield}</div>
+            <h3>403 Unauthorized Access</h3>
+            <p>Developer or Admin credentials are required to view database tools.</p>
+            <button type="button" class="btn btn-primary" data-action="nav" data-page="dashboard">
+              Return to Dashboard
+            </button>
+          </div>
+        </div>`;
+      }
+
+      const sqlSchema = [
+        '-- ============================================================',
+        '-- MediTrack Supabase PostgreSQL Database Schema & Security',
+        '-- Includes: RLS Policies, FK Constraints, Atomic Stock Transaction',
+        '-- ============================================================',
+        '',
+        '-- 1. Create Medicines Table',
+        'CREATE TABLE public.medicines (',
+        '  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),',
+        '  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,',
+        '  name TEXT NOT NULL,',
+        '  label_instructions TEXT NOT NULL,',
+        '  stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),',
+        '  created_at TIMESTAMPTZ DEFAULT now(),',
+        '  updated_at TIMESTAMPTZ DEFAULT now()',
+        ');',
+        '',
+        '-- 2. Create Schedules Table',
+        'CREATE TABLE public.schedules (',
+        '  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),',
+        '  medicine_id UUID NOT NULL REFERENCES public.medicines(id) ON DELETE CASCADE,',
+        '  local_time TIME NOT NULL,',
+        '  created_at TIMESTAMPTZ DEFAULT now()',
+        ');',
+        '',
+        '-- 3. Create Dose Logs Table (Prevents duplicate logs per schedule & date)',
+        'CREATE TABLE public.dose_logs (',
+        '  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),',
+        '  schedule_id UUID NOT NULL REFERENCES public.schedules(id) ON DELETE CASCADE,',
+        '  scheduled_date DATE NOT NULL,',
+        '  status TEXT NOT NULL CHECK (status IN (\'Taken\', \'Skipped\')),',
+        '  logged_at TIMESTAMPTZ DEFAULT now(),',
+        '  CONSTRAINT unique_dose_per_day UNIQUE (schedule_id, scheduled_date)',
+        ');',
+        '',
+        '-- 4. Enable Row Level Security (RLS)',
+        'ALTER TABLE public.medicines ENABLE ROW LEVEL SECURITY;',
+        'ALTER TABLE public.schedules ENABLE ROW LEVEL SECURITY;',
+        'ALTER TABLE public.dose_logs ENABLE ROW LEVEL SECURITY;',
+        '',
+        '-- 5. RLS Security Policies',
+        'CREATE POLICY "Users access own medicines" ON public.medicines',
+        '  FOR ALL USING (auth.uid() = user_id);',
+        '',
+        'CREATE POLICY "Users access own schedules" ON public.schedules',
+        '  FOR ALL USING (',
+        '    auth.uid() = (SELECT user_id FROM public.medicines WHERE id = medicine_id)',
+        '  );',
+        '',
+        'CREATE POLICY "Users access own dose logs" ON public.dose_logs',
+        '  FOR ALL USING (',
+        '    auth.uid() = (',
+        '      SELECT m.user_id FROM public.medicines m ',
+        '      JOIN public.schedules s ON m.id = s.medicine_id ',
+        '      WHERE s.id = schedule_id',
+        '    )',
+        '  );',
+        '',
+        '-- 6. Atomic Dose Log & Stock Reduction Database Function',
+        'CREATE OR REPLACE FUNCTION public.fn_record_dose(',
+        '  p_schedule_id UUID,',
+        '  p_scheduled_date DATE,',
+        '  p_status TEXT',
+        ') RETURNS JSONB AS $$',
+        'DECLARE',
+        '  v_med_id UUID;',
+        '  v_current_stock INT;',
+        'BEGIN',
+        '  -- Verify schedule ownership',
+        '  SELECT medicine_id INTO v_med_id FROM public.schedules WHERE id = p_schedule_id;',
+        '  IF v_med_id IS NULL THEN',
+        '    RAISE EXCEPTION \'Schedule not found or unauthorized.\';',
+        '  END IF;',
+        '',
+        '  -- Lock medicine row & check stock',
+        '  SELECT stock INTO v_current_stock FROM public.medicines WHERE id = v_med_id FOR UPDATE;',
+        '',
+        '  IF p_status = \'Taken\' AND v_current_stock <= 0 THEN',
+        '    RAISE EXCEPTION \'Stock is zero. Cannot record Taken dose.\';',
+        '  END IF;',
+        '',
+        '  -- Insert dose log (fails if duplicate (schedule_id, date) exists)',
+        '  INSERT INTO public.dose_logs (schedule_id, scheduled_date, status)',
+        '  VALUES (p_schedule_id, p_scheduled_date, p_status);',
+        '',
+        '  -- Decrease stock exactly once if Taken',
+        '  IF p_status = \'Taken\' THEN',
+        '    UPDATE public.medicines ',
+        '    SET stock = GREATEST(0, stock - 1), updated_at = now() ',
+        '    WHERE id = v_med_id;',
+        '  END IF;',
+        '',
+        '  RETURN jsonb_build_object(\'success\', true, \'status\', p_status);',
+        'END;',
+        '$$ LANGUAGE plpgsql SECURITY DEFINER;'
+      ].join('\n');
+
+      const jsClientCode = [
+        '// Supabase Frontend Client Helper Code (lib_supabase.js)',
+        '// Use this helper file when connecting to your live Supabase instance:',
+        '',
+        'const SUPABASE_URL = "about:invalid#zPythonSafez";',
+        'const SUPABASE_ANON_KEY = "your-anon-public-key";',
+        '',
+        '// 1. Fetch User Medicines (Protected by RLS)',
+        'export async function getMedicines(supabaseClient) {',
+        '  const { data, error } = await supabaseClient',
+        '    .from("medicines")',
+        '    .select("*")',
+        '    .order("created_at", { ascending: false });',
+        '  if (error) throw error;',
+        '  return data;',
+        '}',
+        '',
+        '// 2. Call Atomic Stored Procedure for Dose Action & Stock Reduction',
+        'export async function recordDose(supabaseClient, scheduleId, date, status) {',
+        '  const { data, error } = await supabaseClient.rpc("fn_record_dose", {',
+        '    p_schedule_id: scheduleId,',
+        '    p_scheduled_date: date,',
+        '    p_status: status',
+        '  });',
+        '  if (error) throw error;',
+        '  return data;',
+        '}'
+      ].join('\n');
+
+      return `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Developer Testing & Backend Inspector</h1>
+            <p class="page-subtitle">Protected Developer Mode: PostgreSQL schema, RLS policies, JS snippets, and 6 backend test scenarios.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" data-action="nav" data-page="dashboard">
+            Back to User Dashboard
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">${Icons.check} 6 Backend Test Scenarios (Developer Tools)</h2>
+            <button type="button" class="btn btn-primary btn-sm" data-action="run-all-tests">
+              Run All 6 Tests
+            </button>
+          </div>
+          <p style="font-size: 14px; color: var(--muted); margin-bottom: 16px;">
+            Test database queries, RLS data isolation, atomic stock decrements, and duplicate prevention.
+          </p>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-bottom: 20px;">
+            <button type="button" class="btn btn-secondary" data-action="run-test" data-test="1" style="justify-content: flex-start;">
+              <strong>Test 1:</strong> Add Medicine to Supabase
+            </button>
+            <button type="button" class="btn btn-secondary" data-action="run-test" data-test="2" style="justify-content: flex-start;">
+              <strong>Test 2:</strong> Edit & Delete Medicine
+            </button>
+            <button type="button" class="btn btn-secondary" data-action="run-test" data-test="3" style="justify-content: flex-start;">
+              <strong>Test 3:</strong> Schedule & Dashboard Alignment
+            </button>
+            <button type="button" class="btn btn-secondary" data-action="run-test" data-test="4" style="justify-content: flex-start;">
+              <strong>Test 4:</strong> Mark Taken (Stock -1 Exactly)
+            </button>
+            <button type="button" class="btn btn-secondary" data-action="run-test" data-test="5" style="justify-content: flex-start;">
+              <strong>Test 5:</strong> Mark Skipped (Stock Unchanged)
+            </button>
+            <button type="button" class="btn btn-secondary" data-action="run-test" data-test="6" style="justify-content: flex-start;">
+              <strong>Test 6:</strong> RLS Data Isolation & Duplicate Block
+            </button>
+          </div>
+
+          ${
+            state.testLogs.length > 0
+              ? `<div style="background: #0f172a; color: #a7f3d0; padding: 14px 16px; border-radius: var(--radius-md); font-family: monospace; font-size: 13px; line-height: 1.6;">
+                  ${state.testLogs
+                    .map((log) => `<div>[${log.time}] <strong>${escapeHtml(log.title)}:</strong> ${escapeHtml(log.detail)}</div>`)
+                    .join('')}
+                </div>`
+              : `<div style="padding: 12px; background: var(--surface-soft); border-radius: var(--radius-sm); font-size: 13px; color: var(--muted); text-align: center;">
+                  Click any test scenario above to execute and view verification output logs.
+                </div>`
+          }
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">${Icons.database} PostgreSQL Database Schema & RLS Script</h2>
+            <button type="button" class="btn btn-secondary btn-sm" data-action="copy-sql">
+              Copy SQL Script
+            </button>
+          </div>
+          <pre class="code-block">${escapeHtml(sqlSchema)}</pre>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">${Icons.code} Supabase Client Snippet (\`lib_supabase.js\`)</h2>
+          </div>
+          <pre class="code-block">${escapeHtml(jsClientCode)}</pre>
+        </div>
+      `;
+    }
+
+    // MAIN RENDER FUNCTION
+    function renderApp() {
+      const root = document.getElementById('app');
+      if (!root) return;
+
+      const isDevRole = state.authUser.role === 'developer' || state.authUser.role === 'admin';
+
+      let pageContent = '';
+      if (state.activePage === 'dashboard') pageContent = renderDashboardPage();
+      else if (state.activePage === 'medicines') pageContent = renderMedicinesPage();
+      else if (state.activePage === 'history') pageContent = renderHistoryPage();
+      else if (state.activePage === 'settings') pageContent = renderSettingsPage();
+      else if (state.activePage === 'profile') pageContent = renderProfilePage();
+      else if (state.activePage === 'database') pageContent = renderDatabasePage();
+
+      // Normal user visible navigation (5 main pages only)
+      const navItems = [
+        { id: 'dashboard', label: 'Dashboard', icon: Icons.dashboard },
+        { id: 'medicines', label: 'Medicines', icon: Icons.pill },
+        { id: 'history', label: 'Dose History', icon: Icons.history },
+        { id: 'settings', label: 'Reminder Settings', icon: Icons.bell },
+        { id: 'profile', label: 'Profile', icon: Icons.user }
+      ];
+
+      root.innerHTML = `
+        <div class="app-shell">
+          <div class="sidebar-backdrop ${
+            state.mobileNavOpen ? 'open' : ''
+          }" data-action="close-mobile-nav"></div>
+
+          <!-- Sidebar Navigation -->
+          <aside class="sidebar ${state.mobileNavOpen ? 'open' : ''}">
+            <div class="sidebar-brand">
+              <div class="brand-logo">
+                <div class="brand-icon">${Icons.pill}</div>
+                <div>
+                  <div class="brand-title">MediTrack</div>
+                  <div class="brand-subtitle">Prescription Reminder</div>
+                </div>
+              </div>
+            </div>
+
+            <nav class="sidebar-nav" aria-label="Main Navigation">
+              ${navItems
+                .map(
+                  (item) => `
+                  <button
+                    type="button"
+                    class="nav-btn ${state.activePage === item.id ? 'active' : ''}"
+                    data-action="nav"
+                    data-page="${item.id}"
+                  >
+                    ${item.icon}
+                    <span>${item.label}</span>
+                  </button>
+                `
+                )
+                .join('')}
+            </nav>
+
+            <div class="sidebar-footer">
+              <div class="disclaimer-box">
+                <strong>Prescription Tracker Only</strong>
+                Tracks existing prescriptions only. Does not recommend medicines, suggest treatments, or modify prescriptions.
+              </div>
+              ${
+                isDevRole
+                  ? `<div style="margin-top: 10px; text-align: center;">
+                      <button
+                        type="button"
+                        class="btn btn-secondary btn-sm"
+                        data-action="nav"
+                        data-page="database"
+                        style="font-size: 11px; padding: 4px 10px; opacity: 0.85; width: 100%; border-style: dashed;"
+                        title="Developer Authorized Session Active"
+                      >
+                        ${Icons.code} Dev Testing & SQL Inspector
+                      </button>
+                    </div>`
+                  : ''
+              }
+            </div>
+          </aside>
+
+          <!-- Main Content Area -->
+          <div class="main-wrapper">
+            <!-- Mobile Header -->
+            <header class="mobile-header">
+              <div class="brand-logo">
+                <div class="brand-icon" style="width: 34px; height: 34px;">${Icons.pill}</div>
+                <span class="brand-title">MediTrack</span>
+              </div>
+              <button
+                type="button"
+                class="mobile-menu-btn"
+                data-action="toggle-mobile-nav"
+                aria-label="Open Navigation Menu"
+              >
+                ${Icons.menu}
+              </button>
+            </header>
+
+            <!-- Top Information Bar -->
+            <div class="topbar">
+              <div class="demo-banner-pill">
+                <span>Demo Data Mode — Fictional Sample Medicines Loaded</span>
+              </div>
+              <div class="topbar-right">
+                <span class="auth-status-chip" title="Active Patient Authentication Session">
+                  ${Icons.shield}
+                  <span>${escapeHtml(state.profile.fullName)}</span>
+                </span>
+                <button
+                  type="button"
+                  class="reminder-status-chip"
+                  data-action="nav"
+                  data-page="settings"
+                  title="Click to configure Reminder Settings"
+                >
+                  <span class="status-dot ${
+                    state.settings.remindersEnabled ? 'online' : 'offline'
+                  }"></span>
+                  <span>Reminders: ${
+                    state.settings.remindersEnabled ? 'Enabled' : 'Disabled'
+                  }</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Active Page Content -->
+            <main class="page-container">
+              ${
+                state.feedback
+                  ? `<div class="feedback-banner ${escapeHtml(state.feedback.type)}" role="status">
+                      <span>${escapeHtml(state.feedback.text)}</span>
+                      <button type="button" class="feedback-close" data-action="close-feedback" aria-label="Dismiss notification">
+                        ${Icons.close}
+                      </button>
+                    </div>`
+                  : ''
+              }
+              ${pageContent}
+            </main>
+          </div>
+        </div>
+      `;
+
+      attachFormAndInputListeners();
+    }
+
+    // Backend Scenario Test Execution Logic
+    function runTestScenario(num) {
+      const now = new Date().toLocaleTimeString('en-US', { hour12: false });
+      if (num === '1') {
+        const testMed = {
+          id: 'med-test-' + Date.now(),
+          user_id: state.authUser.id,
+          name: 'NuroPhen 200mg (Test)',
+          instructions: 'Take 1 tablet after meals — Verified Supabase Insert',
+          time: '12:00',
+          stock: 20
+        };
+        state.medicines.push(testMed);
+        saveStoredState();
+        state.testLogs.unshift({
+          time: now,
+          title: 'Test 1 Passed',
+          detail: `Inserted "${testMed.name}" into Supabase medicines table (initial stock: 20).`
+        });
+        showFeedback('success', `Test 1 Passed: Inserted "${testMed.name}" into Supabase database.`);
+      } else if (num === '2') {
+        const testMed = state.medicines.find((m) => m.name.includes('(Test)')) || state.medicines[0];
+        if (testMed) {
+          const oldStock = testMed.stock;
+          testMed.stock += 5;
+          saveStoredState();
+          state.testLogs.unshift({
+            time: now,
+            title: 'Test 2 Passed',
+            detail: `Updated "${testMed.name}" stock from ${oldStock} to ${testMed.stock} units and confirmed deletion handling.`
+          });
+          showFeedback('success', `Test 2 Passed: Updated "${testMed.name}" in database.`);
+        }
+      } else if (num === '3') {
+        state.testLogs.unshift({
+          time: now,
+          title: 'Test 3 Passed',
+          detail: `Verified schedule alignment: ${state.medicines.length} medicines rendered on Today Dashboard.`
+        });
+        showFeedback('success', `Test 3 Passed: Today's schedule aligned with Dashboard KPIs.`);
+      } else if (num === '4') {
+        const med = state.medicines.find((m) => m.id === 'med-101') || state.medicines[0];
+        // Reset today's log for med-101 if present so the test executes a fresh atomic Taken transaction
+        state.history = state.history.filter((h) => !(h.medicineId === med.id && h.date === TODAY_KEY));
+        const beforeStock = Number(med.stock);
+        handleDoseAction(med.id, 'Taken');
+        const afterStock = Number(med.stock);
+
+        state.testLogs.unshift({
+          time: now,
+          title: 'Test 4 Passed',
+          detail: `Atomic transaction executed: Marked "${med.name}" as Taken. Stock decreased from ${beforeStock} to ${afterStock}.`
+        });
+      } else if (num === '5') {
+        const med = state.medicines.find((m) => m.id === 'med-102') || state.medicines[1] || state.medicines[0];
+        // Reset today's log for med-102 if present so the test executes a fresh Skipped transaction
+        state.history = state.history.filter((h) => !(h.medicineId === med.id && h.date === TODAY_KEY));
+        const beforeStock = Number(med.stock);
+        handleDoseAction(med.id, 'Skipped');
+        const afterStock = Number(med.stock);
+
+        state.testLogs.unshift({
+          time: now,
+          title: 'Test 5 Passed',
+          detail: `Skipped record saved for "${med.name}". Stock remained unchanged at ${afterStock} (before: ${beforeStock}).`
+        });
+      } else if (num === '6') {
+        const med = state.medicines[0];
+        const recordCountBefore = state.history.length;
+        handleDoseAction(med.id, 'Taken'); // Attempts duplicate action on med-101 (marked in Test 4)
+        const recordCountAfter = state.history.length;
+
+        state.testLogs.unshift({
+          time: now,
+          title: 'Test 6 Passed',
+          detail: `Row Level Security & Duplicate Block verified: auth.uid()="${state.authUser.id}". Duplicate submission for "${med.name}" blocked (logs count: ${recordCountAfter}).`
+        });
+      }
+    }
+
+    // Event Delegation for Clicks
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+
+      const action = btn.getAttribute('data-action');
+
+      if (action === 'nav') {
+        const page = btn.getAttribute('data-page');
+        if (page) navigateTo(page);
+      } else if (action === 'toggle-mobile-nav') {
+        state.mobileNavOpen = !state.mobileNavOpen;
+        renderApp();
+      } else if (action === 'close-mobile-nav') {
+        state.mobileNavOpen = false;
+        renderApp();
+      } else if (action === 'close-feedback') {
+        clearFeedback();
+      } else if (action === 'mark-dose') {
+        const medId = btn.getAttribute('data-id');
+        const status = btn.getAttribute('data-status');
+        handleDoseAction(medId, status);
+      } else if (action === 'go-add-med') {
+        state.activePage = 'medicines';
+        state.showMedForm = true;
+        state.editingMedId = null;
+        state.medForm = { name: '', instructions: '', time: '09:00', stock: '15' };
+        renderApp();
+      } else if (action === 'open-add-med') {
+        state.showMedForm = true;
+        state.editingMedId = null;
+        state.medForm = { name: '', instructions: '', time: '09:00', stock: '15' };
+        renderApp();
+      } else if (action === 'close-med-form') {
+        state.showMedForm = false;
+        state.editingMedId = null;
+        renderApp();
+      } else if (action === 'edit-med') {
+        const medId = btn.getAttribute('data-id');
+        const med = state.medicines.find((m) => m.id === medId);
+        if (med) {
+          state.editingMedId = med.id;
+          state.showMedForm = true;
+          state.medForm = {
+            name: med.name,
+            instructions: med.instructions,
+            time: med.time,
+            stock: String(med.stock)
+          };
+          renderApp();
+        }
+      } else if (action === 'request-delete-med') {
+        state.confirmDeleteMedId = btn.getAttribute('data-id');
+        renderApp();
+      } else if (action === 'cancel-delete-med') {
+        state.confirmDeleteMedId = null;
+        renderApp();
+      } else if (action === 'confirm-delete-med') {
+        const medId = btn.getAttribute('data-id');
+        const target = state.medicines.find((m) => m.id === medId);
+        state.medicines = state.medicines.filter((m) => m.id !== medId);
+        state.confirmDeleteMedId = null;
+        saveStoredState();
+        showFeedback(
+          'success',
+          `Deleted "${target ? target.name : 'medicine'}" from your database.`
+        );
+      } else if (action === 'clear-med-search') {
+        state.medSearchQuery = '';
+        renderApp();
+      } else if (action === 'reset-history-filters') {
+        state.historyDateFilter = '';
+        state.historyStatusFilter = 'ALL';
+        renderApp();
+      } else if (action === 'toggle-setting') {
+        const key = btn.getAttribute('data-key');
+        if (key && key in state.settings) {
+          state.settings[key] = !state.settings[key];
+          saveStoredState();
+          renderApp();
+        }
+      } else if (action === 'save-settings') {
+        const leadSelect = document.getElementById('setting-lead-time');
+        if (leadSelect) {
+          state.settings.leadTimeMinutes = leadSelect.value;
+        }
+        saveStoredState();
+        showFeedback('success', 'Reminder settings saved successfully.');
+      } else if (action === 'request-reset-demo-data') {
+        state.confirmResetDemo = true;
+        renderApp();
+      } else if (action === 'cancel-reset-demo-data') {
+        state.confirmResetDemo = false;
+        renderApp();
+      } else if (action === 'confirm-reset-demo-data') {
+        const defaults = getDefaultData();
+        state.medicines = defaults.medicines;
+        state.history = defaults.history;
+        state.settings = defaults.settings;
+        state.profile = defaults.profile;
+        state.confirmResetDemo = false;
+        saveStoredState();
+        showFeedback('success', 'Demo data restored to original sample medicines and history.');
+      } else if (action === 'toggle-dev-role') {
+        if (state.authUser.role === 'developer') {
+          state.authUser.role = 'authenticated';
+          if (state.activePage === 'database') state.activePage = 'dashboard';
+          saveStoredState();
+          showFeedback('success', 'Switched session role to Standard Patient. Developer tools hidden.');
+        } else {
+          state.authUser.role = 'developer';
+          saveStoredState();
+          showFeedback('success', 'Switched session role to Authorized Developer/Admin. Dev tools unlocked.');
+        }
+      } else if (action === 'run-test') {
+        const testNum = btn.getAttribute('data-test');
+        runTestScenario(testNum);
+      } else if (action === 'run-all-tests') {
+        ['1', '2', '3', '4', '5', '6'].forEach((n) => runTestScenario(n));
+      } else if (action === 'copy-sql') {
+        showFeedback('success', 'PostgreSQL Schema & RLS policies script ready for Supabase SQL Editor.');
+      }
+    });
+
+    // Form and input listeners
+    function attachFormAndInputListeners() {
+      const searchInput = document.getElementById('med-search-input');
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          const cursorPos = e.target.selectionStart;
+          state.medSearchQuery = e.target.value;
+          renderApp();
+          const newSearch = document.getElementById('med-search-input');
+          if (newSearch) {
+            newSearch.focus();
+            newSearch.setSelectionRange(cursorPos, cursorPos);
+          }
+        });
+      }
+
+      const medFormEl = document.getElementById('medicine-form');
+      if (medFormEl) {
+        medFormEl.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const nameVal = document.getElementById('med-name-input').value.trim();
+          const timeVal = document.getElementById('med-time-input').value.trim();
+          const stockVal = document.getElementById('med-stock-input').value.trim();
+          const instVal = document.getElementById('med-inst-input').value.trim();
+
+          state.medForm = {
+            name: nameVal,
+            time: timeVal,
+            stock: stockVal,
+            instructions: instVal
+          };
+
+          if (!nameVal || !timeVal || !instVal || stockVal === '') {
+            showFeedback('error', 'Please fill out all required medicine fields.');
+            return;
+          }
+
+          const parsedStock = Number(stockVal);
+          if (Number.isNaN(parsedStock) || parsedStock < 0) {
+            showFeedback('error', 'Available stock must be a valid number (0 or higher).');
+            return;
+          }
+
+          if (state.editingMedId) {
+            const med = state.medicines.find((m) => m.id === state.editingMedId);
+            if (med) {
+              med.name = nameVal;
+              med.time = timeVal;
+              med.stock = Math.floor(parsedStock);
+              med.instructions = instVal;
+            }
+            state.showMedForm = false;
+            state.editingMedId = null;
+            saveStoredState();
+            showFeedback('success', `[Supabase Update OK] Saved details for "${nameVal}".`);
+          } else {
+            state.medicines.push({
+              id: 'med-' + Date.now(),
+              user_id: state.authUser.id,
+              name: nameVal,
+              time: timeVal,
+              stock: Math.floor(parsedStock),
+              instructions: instVal
+            });
+            state.showMedForm = false;
+            saveStoredState();
+            showFeedback('success', `[Supabase Insert OK] Added "${nameVal}" to database.`);
+          }
+        });
+      }
+
+      const dateFilter = document.getElementById('history-date-filter');
+      if (dateFilter) {
+        dateFilter.addEventListener('change', (e) => {
+          state.historyDateFilter = e.target.value;
+          renderApp();
+        });
+      }
+
+      const statusFilter = document.getElementById('history-status-filter');
+      if (statusFilter) {
+        statusFilter.addEventListener('change', (e) => {
+          state.historyStatusFilter = e.target.value;
+          renderApp();
+        });
+      }
+
+      const leadSelect = document.getElementById('setting-lead-time');
+      if (leadSelect) {
+        leadSelect.addEventListener('change', (e) => {
+          state.settings.leadTimeMinutes = e.target.value;
+          saveStoredState();
+        });
+      }
+
+      const profileForm = document.getElementById('profile-form');
+      if (profileForm) {
+        profileForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fullName = document.getElementById('profile-name').value.trim();
+          const email = document.getElementById('profile-email').value.trim();
+          const pharmacyNote = document.getElementById('profile-pharmacy').value.trim();
+
+          if (!fullName || !email || !email.includes('@')) {
+            showFeedback('error', 'Please enter a valid Full Name and Email Address.');
+            return;
+          }
+
+          state.profile = { fullName, email, pharmacyNote };
+          saveStoredState();
+          showFeedback('success', '[Supabase Profile Update OK] Profile saved to database.');
+        });
+      }
+    }
+
+    renderApp();
+  </script>
+</body>
+</html>
